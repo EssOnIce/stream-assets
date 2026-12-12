@@ -10,9 +10,15 @@
 
 ### วิธีใช้เร็ว ๆ ใน OBS
 1. Sources → `+` → **Browser**
-2. **URL**: `https://essonice.github.io/stream-assets/clock/clock.html?font=ekamai&weight=700`
+2. **URL**: `https://essonice.github.io/stream-assets/clock/clock-essonice.html`
+   (ตัวเต็มใส่ param ได้: `.../clock.html?font=ekamai&weight=700`)
 3. Width **320** / Height **110** → ลากไปมุมจอ
 4. ตั้ง **Shutdown source when not visible = OFF**
+
+## ลิงก์ใช้งานตรง
+- นาฬิกา (ตั้งค่าแล้ว): https://essonice.github.io/stream-assets/clock/clock-essonice.html
+- นาฬิกา (ตัวเต็ม): https://essonice.github.io/stream-assets/clock/clock.html
+- แผงตั้งค่า: https://essonice.github.io/stream-assets/clock/settings.html
 
 ## เวอร์ชัน / ดาวน์โหลด
 - ดาวน์โหลดทั้งชุด (zip): ดูที่ [Releases](../../releases)

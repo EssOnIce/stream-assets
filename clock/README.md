@@ -30,6 +30,22 @@
 
 พื้นหลังโปร่งใสอยู่แล้ว ไม่ต้องใส่ chroma key / filter อะไรเพิ่ม
 
+
+---
+
+## 2.5 ใช้ผ่าน URL (ง่ายสุด ไม่ต้องโหลดไฟล์)
+
+ไฟล์ชุดนี้โฮสต์อยู่บน GitHub Pages แล้ว — ใน OBS ช่อง **URL** วางลิงก์ได้เลย
+(ไม่ต้องติ๊ก Local file, ไม่ต้องมีไฟล์ในเครื่อง, ใช้ได้ทุกเครื่อง และอัปเดตตาม repo อัตโนมัติ)
+
+| ต้องการ | URL |
+|---|---|
+| ใช้เลย (การ์ดโปร่ง + Ekkamai 700) | `https://essonice.github.io/stream-assets/clock/clock-essonice.html` |
+| ตัวเต็ม ใส่ param ได้ | `https://essonice.github.io/stream-assets/clock/clock.html?font=ekamai&weight=700` |
+| แผงกดเลือกค่า (เปิดในเบราว์เซอร์) | https://essonice.github.io/stream-assets/clock/settings.html |
+
+ข้อดี: เปลี่ยน/แก้ไฟล์ครั้งเดียว ทุกเครื่องที่ชี้ URL นี้ได้ของใหม่ทันที (รีเฟรชซอร์สใน OBS หนึ่งครั้ง)
+
 ---
 
 ## 3. ย้ายไปเครื่องอื่น (Windows / Mac / Linux)
