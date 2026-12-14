@@ -26,13 +26,13 @@
   .clock{
     display:flex;align-items:center;gap:4.4rem;
     padding:calc(6.8rem * var(--pad,1)) 6.6rem calc(4.1rem * var(--pad,1)) 5rem;   /* ขอบบน/ล่าง ~8% ของความสูงซอร์ส, ปรับได้ด้วย ?pad= */
-    border:0.35rem solid var(--line);
+    border:max(1px, 0.35rem) solid var(--line);
     border-radius:var(--radius);
     background:linear-gradient(158deg,var(--card1),var(--card2));
-    box-shadow:0 1.4rem 6rem rgba(0,0,0,.35),inset 0 0.3rem 0 rgba(255,255,255,.05);
+    box-shadow:0 0.7rem 2.4rem rgba(0,0,0,.42),inset 0 0.3rem 0 rgba(255,255,255,.05);
   }
   .bar{
-    width:1rem;align-self:stretch;border-radius:2rem;
+    width:max(1.5px, 1rem);align-self:stretch;border-radius:2rem;
     background:linear-gradient(180deg,var(--ice),rgba(140,196,245,0));
     opacity:.9;
   }
@@ -45,12 +45,12 @@
     font-variant-numeric:tabular-nums;
   }
   .sec{
-    font-size:11rem;font-weight:450;color:var(--ice);
+    font-size:13rem;font-weight:600;color:var(--ice);
     font-variant-numeric:tabular-nums;letter-spacing:.02em;
     opacity:.92;
   }
   .date{
-    font-size:7.8rem;font-weight:480;letter-spacing:.85rem;
+    font-size:8.4rem;font-weight:520;letter-spacing:.8rem;
     text-transform:uppercase;color:var(--muted);
     font-variant-numeric:tabular-nums;
     white-space:nowrap;
@@ -142,7 +142,7 @@
     <div class="dot"></div>
   </div>
 
-<!-- preset: การ์ดโปร่ง + Ekkamai New หนา 700 (ไม่ต้องใส่ URL param) -->
+<!-- preset: สร้างจาก clock.html ด้วย build-preset.py — ห้ามแก้ไฟล์นี้ตรง ๆ -->
 <script>window.CLOCK_DEFAULTS={font:'ekamai',weight:'700'};</script>
 <script>
 (function(){
