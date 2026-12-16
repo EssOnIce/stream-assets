@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Clock — ตั้งค่า</title>
+<style>
+  :root{
+    --bg:#080b12; --panel:#0d1421; --line:rgba(140,190,255,.16);
+    --ink:#eaf2ff; --muted:rgba(206,224,255,.55); --ice:#8cc4f5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);color:var(--ink);min-height:100vh;
+    font-family:"Inter","Noto Sans Thai",system-ui,sans-serif;
+    display:flex;gap:0;align-items:stretch;
+  }
+  .col-left{width:400px;flex:0 0 400px;padding:26px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
+  h1{font-size:15px;font-weight:600;letter-spacing:.02em}
+  h1 span{display:block;font-size:11.5px;font-weight:400;color:var(--muted);margin-top:5px;letter-spacing:.02em}
+  .group{display:flex;flex-direction:column;gap:8px}
+  .lbl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    font:inherit;font-size:12px;padding:7px 12px;border-radius:7px;cursor:pointer;
+    background:rgba(140,196,245,.06);border:1px solid var(--line);color:rgba(220,235,255,.8);
+    transition:.15s;
+  }
+  .chip:hover{background:rgba(140,196,245,.13);color:#fff}
+  .chip.on{background:rgba(140,196,245,.2);border-color:rgba(140,196,245,.55);color:#fff;font-weight:600}
+  input[type=text]{
+    font:inherit;font-size:13px;padding:9px 11px;border-radius:7px;width:100%;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);
+  }
+  input[type=text]:focus{outline:none;border-color:rgba(140,196,245,.55)}
+  input[type=range]{width:100%;accent-color:var(--ice)}
+  .val{font-size:11px;color:var(--ice);font-variant-numeric:tabular-nums}
+  .hint{font-size:11px;color:var(--muted);line-height:1.55}
+  .out{
+    font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-size:11.5px;line-height:1.6;
+    background:#060a11;border:1px solid var(--line);border-radius:8px;padding:11px 12px;
+    word-break:break-all;color:#a8d8ff;user-select:all;min-height:58px;
+  }
+  button.copy{
+    font:inherit;font-size:12px;font-weight:600;padding:9px 14px;border-radius:7px;cursor:pointer;
+    background:var(--ice);border:none;color:#07121f;letter-spacing:.02em;
+  }
+  button.copy:active{transform:translateY(1px)}
+  .col-right{flex:1;padding:26px 28px;display:flex;flex-direction:column;gap:14px;min-width:0;position:sticky;top:0;height:100vh;align-self:flex-start}
+  .preview{
+    position:relative;flex:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+    background:
+      radial-gradient(520px 320px at 24% 26%, #f0e2c6 0%, transparent 58%),
+      radial-gradient(480px 320px at 64% 44%, #cfe0f0 0%, transparent 56%),
+      radial-gradient(520px 300px at 44% 84%, #efc7a4 0%, transparent 60%),
+      linear-gradient(150deg,#e3d7c1,#b5c3cd 46%,#8d99a7 100%);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .preview.dark{
+    background:
+      radial-gradient(760px 420px at 30% 30%, #46305f 0%, transparent 62%),
+      radial-gradient(640px 460px at 74% 76%, #0f3644 0%, transparent 60%),
+      linear-gradient(158deg,#161b28,#07090f);
+  }
+  iframe{width:320px;height:110px;border:0;background:transparent;box-shadow:0 10px 34px rgba(0,0,0,.35)}
+  .ptop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .ptop .lbl{margin:0}
+</style>
+</head>
+<body>
+  <div class="col-left">
+    <h1>Clock — ตั้งค่า<span>เลือกค่าที่อยากได้ → กด “ดาวน์โหลดไฟล์” → เอาไปใส่ OBS ได้เลย</span></h1>
+
+    <div class="group">
+      <div class="row">
+        <button class="copy" id="dlBtn" style="font-size:13px;padding:11px 16px">ดาวน์โหลดไฟล์นาฬิกา (clock-custom.html)</button>
+        <span class="hint" id="dlMsg" style="align-self:center"></span>
+      </div>
+      <div class="hint">ไฟล์ที่ได้ตั้งค่าตามที่เลือกไว้แล้ว ไม่ต้องแก้โค้ด · ใน OBS ติ๊ก Local file แล้วเลือกไฟล์นี้</div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">พื้นหลัง</div>
+      <div class="row" id="bg">
+        <button class="chip" data-v="card">โปร่ง (เดิม)</button>
+        <button class="chip" data-v="grad">grad</button>
+        <button class="chip" data-v="solid">ทึบ</button>
+        <button class="chip" data-v="none">ไม่มีพื้นหลัง</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">สี</div>
+      <div class="row" id="theme">
+        <button class="chip" data-v="">ค่าเริ่มต้น</button>
+        <button class="chip" data-v="violet">violet</button>
+        <button class="chip" data-v="mint">mint</button>
+        <button class="chip" data-v="rose">rose</button>
+        <button class="chip" data-v="amber">amber</button>
+        <button class="chip" data-v="mono">mono</button>
+      </div>
+      <div class="row" style="margin-top:6px;gap:8px">
+        <label class="chip" style="display:flex;align-items:center;gap:7px">
+          <input type="color" id="cAccent" value="#8cc4f5" style="width:24px;height:18px;padding:0;border:0;background:none;cursor:pointer">
+          <span id="vAccent">สีเน้น</span>
+        </label>
+        <label class="chip" style="display:flex;align-items:center;gap:7px">
+          <input type="color" id="cInk" value="#eaf2ff" style="width:24px;height:18px;padding:0;border:0;background:none;cursor:pointer">
+          <span id="vInk">สีตัวเลข</span>
+        </label>
+        <label class="chip" style="display:flex;align-items:center;gap:7px">
+          <input type="color" id="cPanel" value="#090d16" style="width:24px;height:18px;padding:0;border:0;background:none;cursor:pointer">
+          <span id="vPanel">พื้นการ์ด</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">ฟอนต์ตัวเลข</div>
+      <div class="row" id="font">
+        <button class="chip" data-v="sans">Noto Sans</button>
+        <button class="chip" data-v="ekamai">Ekkamai New</button>
+        <button class="chip" data-v="mono">JetBrains Mono</button>
+        <button class="chip" data-v="notomono">Noto Mono</button>
+        <button class="chip" data-v="condensed">แคบ</button>
+        <button class="chip" data-v="serif">Serif</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">น้ำหนักตัวเลข</div>
+      <div class="row" id="weight">
+        <button class="chip" data-v="300">บาง</button>
+        <button class="chip" data-v="400">ปกติ</button>
+        <button class="chip" data-v="500">กลาง</button>
+        <button class="chip" data-v="700">หนา</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">วันที่</div>
+      <div class="row" id="locale">
+        <button class="chip" data-v="en">English</button>
+        <button class="chip" data-v="th">ไทย (เต็ม)</button>
+        <button class="chip" data-v="thshort">ไทย (สั้น)</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">พิมพ์ข้อความเอง (แทนวันที่)</div>
+      <input type="text" id="label" placeholder="เช่น ESSONICE · ON AIR" maxlength="26">
+      <div class="hint">เว้นว่าง = ใช้วันที่ปกติ</div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">แสดง / ซ่อน</div>
+      <div class="row" id="parts">
+        <button class="chip on" data-k="seconds">วินาที</button>
+        <button class="chip on" data-k="date">วันที่</button>
+        <button class="chip on" data-k="dot">จุดกระพริบ</button>
+        <button class="chip" data-k="h12">12 ชั่วโมง</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">ความจาง <span class="val" id="alphaVal">100%</span></div>
+      <input type="range" id="alpha" min="40" max="100" value="100" step="5">
+    </div>
+
+    <div class="group">
+      <div class="lbl">ขอบบน/ล่าง <span class="val" id="padVal">ปกติ</span></div>
+      <input type="range" id="pad" min="0.8" max="1.8" value="1" step="0.1">
+      <div class="hint">ลากขวา = การ์ดสูงขึ้น ตัวหนังสือห่างขอบมากขึ้น</div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">URL สำหรับ OBS</div>
+      <div class="lbl" style="margin-top:6px">URL (ใช้เมื่อโฮสต์ไฟล์หรือเปิดผ่านเว็บ)</div>
+      <div class="out" id="out">clock.html</div>
+      <div class="row">
+        <button class="copy" id="copyBtn" data-target="out">คัดลอก URL</button>
+        <span class="hint" id="copyMsg" style="align-self:center"></span>
+      </div>
+
+      <div class="lbl" style="margin-top:10px">ใช้ไฟล์ในเครื่อง (Local file) — แปะบรรทัดนี้ใน clock.html</div>
+      <div class="out" id="defOut" style="color:#bfe3ff">var DEF = Object.assign({}, window.CLOCK_DEFAULTS || {}, {});</div>
+      <div class="row">
+        <button class="copy" id="copyDefBtn" data-target="defOut">คัดลอกบรรทัด DEF</button>
+        <span class="hint" id="defMsg" style="align-self:center"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="ptop">
+      <div class="lbl">ตัวอย่างจริง 320 × 110</div>
+      <div class="row" id="scene">
+        <button class="chip on" data-v="bright">ฉากสว่าง</button>
+        <button class="chip" data-v="dark">ฉากมืด</button>
+      </div>
+    </div>
+    <div class="preview" id="preview">
+      <iframe id="pv" src="clock.html"></iframe>
+    </div>
+    <div class="hint">ขนาดนี้แหละที่ควรตั้งใน OBS — ลากขยายได้ตามใจ ตัวอักษรจะสเกลตาม</div>
+  </div>
+
+<script>
+var CLOCK_B64 = "__CLOCK_B64__";   /* build.py เติมโค้ดนาฬิกาให้ตรงนี้ */
+
+(function(){
+  var state = { bg:'card', locale:'en', label:'', font:'sans', weight:'500', pad:1, theme:'', accent:null, ink:null, panel:null, parts:{seconds:true,date:true,dot:true,h12:false}, alpha:100 };
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function chipGroup(el, onPick){
+    el.addEventListener('click', function(e){
+      var b = e.target.closest('.chip'); if (!b) return;
+      Array.prototype.forEach.call(el.querySelectorAll('.chip'), function(c){ c.classList.remove('on'); });
+      b.classList.add('on');
+      onPick(b.dataset.v);
+    });
+  }
+
+  // single-select groups
+  chipGroup($('bg'),      function(v){ state.bg = v; render(); });
+  chipGroup($('font'),    function(v){ state.font = v; render(); });
+  chipGroup($('theme'),   function(v){ state.theme = v; render(); });
+
+  var COLORS = { accent:{ id:'cAccent', lab:'vAccent', name:'สีเน้น', def:'#8cc4f5' },
+                 ink:   { id:'cInk',    lab:'vInk',    name:'สีตัวเลข', def:'#eaf2ff' },
+                 panel: { id:'cPanel',  lab:'vPanel',  name:'พื้นการ์ด', def:'#090d16' } };
+  Object.keys(COLORS).forEach(function(k){
+    var c = COLORS[k];
+    $(c.id).addEventListener('input', function(){
+      state[k] = this.value;
+      $(c.lab).textContent = this.value;
+      render();
+    });
+  });
+  chipGroup($('weight'),  function(v){ state.weight = v; render(); });
+  chipGroup($('locale'),  function(v){ state.locale = v; render(); });
+  chipGroup($('scene'),   function(v){ $('preview').classList.toggle('dark', v === 'dark'); });
+
+  // multi-select parts
+  $('parts').addEventListener('click', function(e){
+    var b = e.target.closest('.chip'); if (!b) return;
+    var k = b.dataset.k;
+    state.parts[k] = !state.parts[k];
+    b.classList.toggle('on', state.parts[k]);
+    render();
+  });
+
+  $('label').addEventListener('input', function(){ state.label = this.value.trim(); render(); });
+  $('alpha').addEventListener('input', function(){
+    state.alpha = parseInt(this.value, 10);
+    $('alphaVal').textContent = state.alpha + '%';
+
+  var padNames = {'0.8':'แน่น','0.9':'แน่น','1':'ปกติ','1.1':'โปร่ง','1.2':'โปร่ง','1.3':'โปร่งมาก','1.4':'โปร่งมาก','1.5':'กว้าง','1.6':'กว้าง','1.7':'กว้างมาก','1.8':'กว้างมาก'};
+  $('pad').addEventListener('input', function(){
+    state.pad = parseFloat(this.value);
+    $('padVal').textContent = (padNames[this.value] || '') + ' ×' + this.value;
+    render();
+  });
+  $('padVal').textContent = 'ปกติ ×1';
+    render();
+  });
+  $('alphaVal').textContent = state.alpha + '%';
+
+  var padNames = {'0.8':'แน่น','0.9':'แน่น','1':'ปกติ','1.1':'โปร่ง','1.2':'โปร่ง','1.3':'โปร่งมาก','1.4':'โปร่งมาก','1.5':'กว้าง','1.6':'กว้าง','1.7':'กว้างมาก','1.8':'กว้างมาก'};
+  $('pad').addEventListener('input', function(){
+    state.pad = parseFloat(this.value);
+    $('padVal').textContent = (padNames[this.value] || '') + ' ×' + this.value;
+    render();
+  });
+  $('padVal').textContent = 'ปกติ ×1';
+
+  function buildDef(){
+    var kv = [];
+    if (state.theme)            kv.push("theme:'" + state.theme + "'");
+    if (state.accent)           kv.push("accent:'" + state.accent + "'");
+    if (state.ink)              kv.push("ink:'" + state.ink + "'");
+    if (state.panel)            kv.push("panel:'" + state.panel + "'");
+    if (state.font !== 'sans')  kv.push("font:'" + state.font + "'");
+    if (state.weight !== '500') kv.push("weight:'" + state.weight + "'");
+    if (state.bg === 'solid')   kv.push("bg:'solid'");
+    if (state.bg === 'grad')    kv.push("bg:'grad'");
+    if (state.bg === 'none')    kv.push("style:'bare'");
+    if (state.locale === 'th')  kv.push("locale:'th-TH'");
+    if (state.locale === 'thshort') kv.push("locale:'th-TH', dstyle:'short'");
+    if (state.label)            kv.push("label:" + JSON.stringify(state.label));
+    if (!state.parts.seconds)   kv.push('seconds:0');
+    if (!state.parts.date)      kv.push('date:0');
+    if (!state.parts.dot)       kv.push('dot:0');
+    if (state.parts.h12)        kv.push("format:'12'");
+    if (state.pad !== 1)        kv.push('pad:' + state.pad.toFixed(1));
+    if (state.alpha < 100)      kv.push('alpha:' + (state.alpha / 100).toFixed(2));
+    return 'var DEF = Object.assign({}, window.CLOCK_DEFAULTS || {}, {' + kv.join(', ') + '});';
+  }
+
+  function buildQuery(){
+    var q = [];
+    if (state.theme) q.push('theme=' + state.theme);
+    if (state.accent) q.push('accent=' + encodeURIComponent(state.accent));
+    if (state.ink)    q.push('ink=' + encodeURIComponent(state.ink));
+    if (state.panel)  q.push('panel=' + encodeURIComponent(state.panel));
+    if (state.font !== 'sans') q.push('font=' + state.font);
+    if (state.weight !== '500') q.push('weight=' + state.weight);
+    if (state.bg === 'none') q.push('style=bare');
+    else if (state.bg !== 'card') q.push('bg=' + state.bg);
+
+    if (state.locale === 'th')      { q.push('locale=th-TH'); }
+    if (state.locale === 'thshort') { q.push('locale=th-TH', 'dstyle=short'); }
+
+    if (state.label) q.push('label=' + encodeURIComponent(state.label));
+    if (!state.parts.seconds) q.push('seconds=0');
+    if (!state.parts.date)    q.push('date=0');
+    if (!state.parts.dot)     q.push('dot=0');
+    if (state.parts.h12)      q.push('format=12');
+    if (state.pad !== 1)      q.push('pad=' + state.pad.toFixed(1));
+    if (state.alpha < 100)    q.push('alpha=' + (state.alpha / 100).toFixed(2));
+    return q.length ? '?' + q.join('&') : '';
+  }
+
+  function render(){
+    var url = 'clock.html' + buildQuery();
+    $('out').textContent = url;
+    $('defOut').textContent = buildDef();
+    $('pv').src = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
+  }
+
+  function wireCopy(btnId, srcId, msgId){
+    $(btnId).addEventListener('click', function(){
+      var txt = $(srcId).textContent, msg = $(msgId);
+      var txt = $(srcId).textContent, msg = $(msgId);
+      function done(ok){ msg.textContent = ok ? 'คัดลอกแล้ว ✓' : 'คัดลอกไม่ได้ — ลากเลือกเอง'; setTimeout(function(){ msg.textContent=''; }, 2600); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      try{
+        var r = document.createRange(); r.selectNodeContents($(srcId));
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        done(document.execCommand('copy'));
+      }catch(e){ done(false); }
+    }
+    });
+  }
+  wireCopy('copyBtn', 'out', 'copyMsg');
+  wireCopy('copyDefBtn', 'defOut', 'defMsg');
+
+  (function preset(){
+    var th = document.querySelector('#theme .chip[data-v=""]'); if (th) th.classList.add('on');
+    var f = document.querySelector('#font .chip[data-v="'+state.font+'"]'); if (f) f.classList.add('on');
+    var w = document.querySelector('#weight .chip[data-v="'+state.weight+'"]'); if (w) w.classList.add('on');
+  })();
+
+  $('dlBtn').addEventListener('click', function(){
+    var msg = $('dlMsg');
+    try {
+      var bin = atob(CLOCK_B64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var src = new TextDecoder('utf-8').decode(bytes);
+      if (!/^.*var DEF = Object\.assign.*$/m.test(src)) throw new Error('ไม่พบจุดตั้งค่าในไฟล์');
+      var out = src.replace(/^.*var DEF = Object\.assign.*$/m, buildDef());
+      var blob = new Blob([out], {type: 'text/html;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'clock-custom.html';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      msg.textContent = 'ดาวน์โหลดแล้ว ✓';
+    } catch(e) {
+      msg.textContent = 'สร้างไฟล์ไม่สำเร็จ: ' + e.message;
+    }
+    setTimeout(function(){ msg.textContent = ''; }, 3500);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
