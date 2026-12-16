@@ -81,6 +81,32 @@
     </div>
 
     <div class="group">
+      <div class="lbl">สี</div>
+      <div class="row" id="theme">
+        <button class="chip" data-v="">ค่าเริ่มต้น</button>
+        <button class="chip" data-v="violet">violet</button>
+        <button class="chip" data-v="mint">mint</button>
+        <button class="chip" data-v="rose">rose</button>
+        <button class="chip" data-v="amber">amber</button>
+        <button class="chip" data-v="mono">mono</button>
+      </div>
+      <div class="row" style="margin-top:6px;gap:8px">
+        <label class="chip" style="display:flex;align-items:center;gap:7px">
+          <input type="color" id="cAccent" value="#8cc4f5" style="width:24px;height:18px;padding:0;border:0;background:none;cursor:pointer">
+          <span id="vAccent">สีเน้น</span>
+        </label>
+        <label class="chip" style="display:flex;align-items:center;gap:7px">
+          <input type="color" id="cInk" value="#eaf2ff" style="width:24px;height:18px;padding:0;border:0;background:none;cursor:pointer">
+          <span id="vInk">สีตัวเลข</span>
+        </label>
+        <label class="chip" style="display:flex;align-items:center;gap:7px">
+          <input type="color" id="cPanel" value="#090d16" style="width:24px;height:18px;padding:0;border:0;background:none;cursor:pointer">
+          <span id="vPanel">พื้นการ์ด</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="group">
       <div class="lbl">ฟอนต์ตัวเลข</div>
       <div class="row" id="font">
         <button class="chip" data-v="sans">Noto Sans</button>
@@ -172,7 +198,7 @@
 
 <script>
 (function(){
-  var state = { bg:'card', locale:'en', label:'', font:'sans', weight:'500', pad:1, parts:{seconds:true,date:true,dot:true,h12:false}, alpha:100 };
+  var state = { bg:'card', locale:'en', label:'', font:'sans', weight:'500', pad:1, theme:'', accent:null, ink:null, panel:null, parts:{seconds:true,date:true,dot:true,h12:false}, alpha:100 };
 
   var $ = function(id){ return document.getElementById(id); };
 
@@ -188,6 +214,19 @@
   // single-select groups
   chipGroup($('bg'),      function(v){ state.bg = v; render(); });
   chipGroup($('font'),    function(v){ state.font = v; render(); });
+  chipGroup($('theme'),   function(v){ state.theme = v; render(); });
+
+  var COLORS = { accent:{ id:'cAccent', lab:'vAccent', name:'สีเน้น', def:'#8cc4f5' },
+                 ink:   { id:'cInk',    lab:'vInk',    name:'สีตัวเลข', def:'#eaf2ff' },
+                 panel: { id:'cPanel',  lab:'vPanel',  name:'พื้นการ์ด', def:'#090d16' } };
+  Object.keys(COLORS).forEach(function(k){
+    var c = COLORS[k];
+    $(c.id).addEventListener('input', function(){
+      state[k] = this.value;
+      $(c.lab).textContent = this.value;
+      render();
+    });
+  });
   chipGroup($('weight'),  function(v){ state.weight = v; render(); });
   chipGroup($('locale'),  function(v){ state.locale = v; render(); });
   chipGroup($('scene'),   function(v){ $('preview').classList.toggle('dark', v === 'dark'); });
@@ -227,6 +266,10 @@
 
   function buildDef(){
     var kv = [];
+    if (state.theme)            kv.push("theme:'" + state.theme + "'");
+    if (state.accent)           kv.push("accent:'" + state.accent + "'");
+    if (state.ink)              kv.push("ink:'" + state.ink + "'");
+    if (state.panel)            kv.push("panel:'" + state.panel + "'");
     if (state.font !== 'sans')  kv.push("font:'" + state.font + "'");
     if (state.weight !== '500') kv.push("weight:'" + state.weight + "'");
     if (state.bg === 'solid')   kv.push("bg:'solid'");
@@ -246,6 +289,10 @@
 
   function buildQuery(){
     var q = [];
+    if (state.theme) q.push('theme=' + state.theme);
+    if (state.accent) q.push('accent=' + encodeURIComponent(state.accent));
+    if (state.ink)    q.push('ink=' + encodeURIComponent(state.ink));
+    if (state.panel)  q.push('panel=' + encodeURIComponent(state.panel));
     if (state.font !== 'sans') q.push('font=' + state.font);
     if (state.weight !== '500') q.push('weight=' + state.weight);
     if (state.bg === 'none') q.push('style=bare');
@@ -292,6 +339,7 @@
   wireCopy('copyDefBtn', 'defOut', 'defMsg');
 
   (function preset(){
+    var th = document.querySelector('#theme .chip[data-v=""]'); if (th) th.classList.add('on');
     var f = document.querySelector('#font .chip[data-v="'+state.font+'"]'); if (f) f.classList.add('on');
     var w = document.querySelector('#weight .chip[data-v="'+state.weight+'"]'); if (w) w.classList.add('on');
   })();

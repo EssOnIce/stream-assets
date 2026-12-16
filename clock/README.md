@@ -127,6 +127,14 @@
 | พิมพ์ข้อความเองแทนวันที่ | `?label=ESSONICE` |
 | ขอบบน/ล่างกว้างขึ้น | `?pad=1.3` (1 = ปกติ, 0.4–2.5) |
 | จางลง | `?alpha=0.7` |
+| theme — ธีมสีทั้งชุด | `?theme=violet` / `mint` / `rose` / `amber` / `mono` |
+| สีเน้น (วินาที/จุด/แถบ/ขอบ) | `?accent=%23ff9ec4` (เขียน `#` เป็น `%23`) |
+| สีตัวเลข | `?ink=%23ffffff` |
+| สีพื้นการ์ด | `?panel=%231a0d14` |
+
+> ธีมสี: ice (ค่าเริ่มต้น) · violet · mint · rose · amber · mono — ระบุ `accent`/`ink`/`panel` เองจะทับค่าธีม
+> ในไฟล์ preset/แก้ DEF ใช้ `#` ได้ตรง ๆ เช่น `{theme:'rose', accent:'#ffd166'}`
+
 
 รวมกันได้ เช่น `clock.html?font=ekamai&weight=700&pad=1.2`
 

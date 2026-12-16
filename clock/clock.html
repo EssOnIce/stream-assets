@@ -8,9 +8,21 @@
     --ink:#eaf2ff;
     --ice:#8cc4f5;
     --muted:rgba(214,230,255,.66);
+    --muted2:rgba(214,230,255,.72);
+    --bareink:rgba(232,242,255,.78);
     --line:rgba(140,190,255,.20);
     --card1:rgba(9,13,22,.74);
     --card2:rgba(9,13,22,.42);
+    --solid:#0a101c;
+    --tint:rgba(140,190,255,.26);
+    --grad1:#111d33;
+    --grad2:#0a1220;
+    --grad3:#0b1a22;
+    --stripe:rgba(140,196,245,.055);
+    --tint2:rgba(140,196,245,.28);
+    --edge:rgba(140,196,245,.14);
+    --glow:rgba(140,196,245,.75);
+    --barfade:rgba(140,196,245,0);
     --radius:3.6rem;
   }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -33,7 +45,7 @@
   }
   .bar{
     width:max(1.5px, 1rem);align-self:stretch;border-radius:2rem;
-    background:linear-gradient(180deg,var(--ice),rgba(140,196,245,0));
+    background:linear-gradient(180deg,var(--ice),var(--barfade));
     opacity:.9;
   }
   .stack{display:flex;flex-direction:column;gap:2.4rem;line-height:1}
@@ -57,7 +69,7 @@
   }
   .dot{
     width:2.6rem;height:2.6rem;border-radius:50%;
-    background:var(--ice);box-shadow:0 0 4rem rgba(140,196,245,.75);
+    background:var(--ice);box-shadow:0 0 4rem var(--glow);
     margin-left:0.8rem;align-self:center;
     animation:breathe 4s ease-in-out infinite;
   }
@@ -67,21 +79,21 @@
   /* bg=card (ค่าเริ่มต้น) = กระจกโปร่ง บางเบา */
   /* bg=solid = แผ่นทึบเกือบสนิท อ่านง่ายสุด */
   body.bg-solid .clock{
-    background:#0a101c;
-    border-color:rgba(140,190,255,.26);
+    background:var(--solid);
+    border-color:var(--tint);
     box-shadow:0 1.4rem 6rem rgba(0,0,0,.5),inset 0 0.3rem 0 rgba(120,170,225,.10);
   }
-  body.bg-solid .date{color:rgba(214,230,255,.72)}
+  body.bg-solid .date{color:var(--muted2)}
 
   /* bg=grad = navy → teal + ลายเส้นเอียงบาง ๆ แบรนด์เดียวกับเว็บ Breck */
   body.bg-grad .clock{
     background:
-      repeating-linear-gradient(135deg,rgba(140,196,245,.055) 0 1rem,transparent 1rem 6rem),
-      linear-gradient(158deg,#111d33 0%,#0a1220 58%,#0b1a22 100%);
-    border-color:rgba(140,196,245,.28);
-    box-shadow:0 1.6rem 7rem rgba(0,0,0,.5),inset 0 0.3rem 0 rgba(140,196,245,.14);
+      repeating-linear-gradient(135deg,var(--stripe) 0 1rem,transparent 1rem 6rem),
+      linear-gradient(158deg,var(--grad1) 0%,var(--grad2) 58%,var(--grad3) 100%);
+    border-color:var(--tint2);
+    box-shadow:0 1.6rem 7rem rgba(0,0,0,.5),inset 0 0.3rem 0 var(--edge);
   }
-  body.bg-grad .dot{box-shadow:0 0 5rem rgba(140,196,245,.9)}
+  body.bg-grad .dot{box-shadow:0 0 5rem var(--glow)}
 
   /* ---- bare style: no card, just text (use over busy gameplay) ---- */
   body.bare .clock{
@@ -92,10 +104,10 @@
     text-shadow:0 0.8rem 3.4rem rgba(0,0,0,.85),0 0 0.6rem rgba(0,0,0,.6);
   }
   body.bare .date{
-    color:rgba(232,242,255,.78);
+    color:var(--bareink);
     text-shadow:0 0.7rem 2.6rem rgba(0,0,0,.9);
   }
-  body.bare .dot{box-shadow:0 0 4rem rgba(140,196,245,.55)}
+  body.bare .dot{box-shadow:0 0 4rem var(--glow)}
 
   /* Ekkamai New — ฟอนต์ไทยฟรี ใช้เชิงพาณิชย์ได้ ฝังเป็น base64 อยู่ในไฟล์นี้เลย ไม่ต้องติดตั้งในเครื่อง */
   @font-face{font-family:"Ekkamai New";font-style:normal;font-weight:400;
@@ -189,6 +201,63 @@
 
   var alpha = get('alpha');
   if (alpha) document.documentElement.style.setProperty('--alpha', Math.max(0.2, Math.min(1, parseFloat(alpha))));
+
+  /* ═══ สี (theme / accent / ink / panel) ═══
+     theme : ice (ค่าเริ่มต้น) | violet | mint | rose | amber | mono
+     accent: สีเน้น — วินาที, จุดกระพริบ, แถบซ้าย, ขอบการ์ด   เช่น accent:'#ff9ec4'
+     ink   : สีตัวเลข                                        เช่น ink:'#ffffff'
+     panel : สีพื้นการ์ด                                      เช่น panel:'#1a0d14'
+     ค่าที่ระบุเองจะทับค่าจาก theme */
+  var THEMES = {
+    ice:    { accent:'#8cc4f5', panel:'#090d16' },
+    violet: { accent:'#b39cff', panel:'#100c1e' },
+    mint:   { accent:'#7ff0c4', panel:'#08161a' },
+    rose:   { accent:'#ff9ec4', panel:'#1a0d14' },
+    amber:  { accent:'#ffc46b', panel:'#1a1409' },
+    mono:   { accent:'#e6edf8', panel:'#0b0d11' }
+  };
+  function hexToRgb(h){
+    if (!h) return null;
+    h = String(h).trim().replace('#','');
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+  }
+  function rgbStr(c, a){ return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a === undefined ? 1 : a) + ')'; }
+  function mix(a, b, t){ return [Math.round(a[0] + (b[0]-a[0])*t), Math.round(a[1] + (b[1]-a[1])*t), Math.round(a[2] + (b[2]-a[2])*t)]; }
+
+  var themeName = (get('theme') || '').toLowerCase();
+  var theme = THEMES[themeName] || null;
+  var accent = hexToRgb(get('accent') || (theme ? theme.accent : null));
+  var ink    = hexToRgb(get('ink'));
+  var panel  = hexToRgb(get('panel') || (theme ? theme.panel : null));
+  var rootStyle = document.documentElement.style;
+
+  if (accent){
+    rootStyle.setProperty('--ice', rgbStr(accent));
+    rootStyle.setProperty('--line', rgbStr(mix(accent,[255,255,255],0.05), 0.22));
+    rootStyle.setProperty('--tint', rgbStr(accent, 0.28));
+    rootStyle.setProperty('--tint2', rgbStr(accent, 0.30));
+    rootStyle.setProperty('--stripe', rgbStr(accent, 0.06));
+    rootStyle.setProperty('--edge', rgbStr(accent, 0.15));
+    rootStyle.setProperty('--glow', rgbStr(accent, 0.75));
+    rootStyle.setProperty('--barfade', rgbStr(accent, 0));
+  }
+  if (ink){
+    rootStyle.setProperty('--ink', rgbStr(ink));
+    rootStyle.setProperty('--muted', rgbStr(mix(ink,[255,255,255],0.25), 0.66));
+    rootStyle.setProperty('--muted2', rgbStr(mix(ink,[255,255,255],0.25), 0.74));
+    rootStyle.setProperty('--bareink', rgbStr(ink, 0.82));
+  }
+  if (panel){
+    var tint2 = accent || [140,196,245];
+    rootStyle.setProperty('--solid', rgbStr(panel));
+    rootStyle.setProperty('--card1', rgbStr(panel, 0.74));
+    rootStyle.setProperty('--card2', rgbStr(panel, 0.42));
+    rootStyle.setProperty('--grad1', rgbStr(mix(panel, tint2, 0.10)));
+    rootStyle.setProperty('--grad2', rgbStr(panel));
+    rootStyle.setProperty('--grad3', rgbStr(mix(panel, tint2, 0.07)));
+  }
 
   var customLabel = get('label');          // พิมพ์ข้อความเองแทนวันที่ เช่น ?label=ESSONICE
   var locale = (get('locale') || 'en-GB');
