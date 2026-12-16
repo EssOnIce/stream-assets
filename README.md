@@ -20,6 +20,13 @@
 - นาฬิกา (ตัวเต็ม): https://essonice.github.io/stream-assets/clock/clock.html
 - แผงตั้งค่า: https://essonice.github.io/stream-assets/clock/settings.html
 
+## ชุดแจกเพื่อน
+โฟลเดอร์ `stream-clock` (ไม่มีชื่อEssOnIce อยู่ในไฟล์ ใช้ได้อิสระ) → zip: [share-v1.0.0](https://github.com/EssOnIce/stream-assets/releases/tag/share-v1.0.0)
+```
+OBS → Browser → Local file → clock.html → Width 640 Height 220
+```
+ในโฟลเดอร์: `clock.html` (แก้บรรทัด `var DEF` เปลี่ยนฟอนต์/พื้นหลัง), `settings.html` (กดเลือกค่าดูตัวอย่าง), `README.md`, `preview.png`
+
 ## เวอร์ชัน / ดาวน์โหลด
 - ดาวน์โหลดทั้งชุด (zip): ดูที่ [Releases](../../releases)
 - โคลน: `git clone https://github.com/EssOnIce/stream-assets.git`
