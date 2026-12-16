@@ -172,22 +172,7 @@
       <div class="hint">ลากขวา = การ์ดสูงขึ้น ตัวหนังสือห่างขอบมากขึ้น</div>
     </div>
 
-    <div class="group">
-      <div class="lbl">URL สำหรับ OBS</div>
-      <div class="lbl" style="margin-top:6px">URL (ใช้เมื่อโฮสต์ไฟล์หรือเปิดผ่านเว็บ)</div>
-      <div class="out" id="out">clock.html</div>
-      <div class="row">
-        <button class="copy" id="copyBtn" data-target="out">คัดลอก URL</button>
-        <span class="hint" id="copyMsg" style="align-self:center"></span>
-      </div>
 
-      <div class="lbl" style="margin-top:10px">ใช้ไฟล์ในเครื่อง (Local file) — แปะบรรทัดนี้ใน clock.html</div>
-      <div class="out" id="defOut" style="color:#bfe3ff">var DEF = Object.assign({}, window.CLOCK_DEFAULTS || {}, {});</div>
-      <div class="row">
-        <button class="copy" id="copyDefBtn" data-target="defOut">คัดลอกบรรทัด DEF</button>
-        <span class="hint" id="defMsg" style="align-self:center"></span>
-      </div>
-    </div>
   </div>
 
   <div class="col-right">
@@ -323,30 +308,10 @@ var CLOCK_B64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InRoIj4KPGhlYWQ+CjxtZXRhIGN
 
   function render(){
     var url = 'clock.html' + buildQuery();
-    $('out').textContent = url;
-    $('defOut').textContent = buildDef();
     $('pv').src = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
   }
 
-  function wireCopy(btnId, srcId, msgId){
-    $(btnId).addEventListener('click', function(){
-      var txt = $(srcId).textContent, msg = $(msgId);
-      var txt = $(srcId).textContent, msg = $(msgId);
-      function done(ok){ msg.textContent = ok ? 'คัดลอกแล้ว ✓' : 'คัดลอกไม่ได้ — ลากเลือกเอง'; setTimeout(function(){ msg.textContent=''; }, 2600); }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ fallback(); });
-    } else { fallback(); }
-    function fallback(){
-      try{
-        var r = document.createRange(); r.selectNodeContents($(srcId));
-        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-        done(document.execCommand('copy'));
-      }catch(e){ done(false); }
-    }
-    });
-  }
-  wireCopy('copyBtn', 'out', 'copyMsg');
-  wireCopy('copyDefBtn', 'defOut', 'defMsg');
+
 
   (function preset(){
     var th = document.querySelector('#theme .chip[data-v=""]'); if (th) th.classList.add('on');
