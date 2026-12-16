@@ -149,9 +149,13 @@
   var q = new URLSearchParams(location.search);
   var body = document.body;
 
-  /* ค่าเริ่มต้นฝังในไฟล์ ใช้กับไฟล์ preset ที่ไม่ต้องพิมพ์ URL
-     (ประกาศ window.CLOCK_DEFAULTS ก่อนบล็อกนี้) */
-  var DEF = window.CLOCK_DEFAULTS || {};
+  /* ═══ ตั้งค่าถาวรได้ตรงบรรทัดล่างนี้ ═══
+     ใส่ค่าที่ต้องการระหว่าง { } เช่น
+       {font:'ekamai',weight:'700'}        → ฟอนต์ Ekkamai หนา + การ์ดโปร่ง
+       {font:'ekamai',weight:'700',style:'bare'}   → ไม่มีพื้นหลัง
+     ค่าที่ใส่ได้: font, weight, bg, style, pad, alpha, seconds, date, dot, format, locale, dstyle, label
+     (ดูตารางเต็มใน README) — ถ้าใช้ URL ?param ก็ยังทับค่านี้ได้ */
+  var DEF = Object.assign({}, window.CLOCK_DEFAULTS || {}, { /* ใส่ค่าที่นี่ เช่น font:'ekamai',weight:'700' */ });
   function get(k){
     var v = q.get(k);
     if (v === null || v === '') v = (DEF[k] === undefined || DEF[k] === null) ? null : String(DEF[k]);

@@ -140,10 +140,18 @@
 
     <div class="group">
       <div class="lbl">URL สำหรับ OBS</div>
+      <div class="lbl" style="margin-top:6px">URL (ใช้เมื่อโฮสต์ไฟล์หรือเปิดผ่านเว็บ)</div>
       <div class="out" id="out">clock.html</div>
       <div class="row">
-        <button class="copy" id="copyBtn">คัดลอก URL</button>
+        <button class="copy" id="copyBtn" data-target="out">คัดลอก URL</button>
         <span class="hint" id="copyMsg" style="align-self:center"></span>
+      </div>
+
+      <div class="lbl" style="margin-top:10px">ใช้ไฟล์ในเครื่อง (Local file) — แปะบรรทัดนี้ใน clock.html</div>
+      <div class="out" id="defOut" style="color:#bfe3ff">var DEF = Object.assign({}, window.CLOCK_DEFAULTS || {}, {});</div>
+      <div class="row">
+        <button class="copy" id="copyDefBtn" data-target="defOut">คัดลอกบรรทัด DEF</button>
+        <span class="hint" id="defMsg" style="align-self:center"></span>
       </div>
     </div>
   </div>
@@ -217,6 +225,25 @@
   });
   $('padVal').textContent = 'ปกติ ×1';
 
+  function buildDef(){
+    var kv = [];
+    if (state.font !== 'sans')  kv.push("font:'" + state.font + "'");
+    if (state.weight !== '500') kv.push("weight:'" + state.weight + "'");
+    if (state.bg === 'solid')   kv.push("bg:'solid'");
+    if (state.bg === 'grad')    kv.push("bg:'grad'");
+    if (state.bg === 'none')    kv.push("style:'bare'");
+    if (state.locale === 'th')  kv.push("locale:'th-TH'");
+    if (state.locale === 'thshort') kv.push("locale:'th-TH', dstyle:'short'");
+    if (state.label)            kv.push("label:" + JSON.stringify(state.label));
+    if (!state.parts.seconds)   kv.push('seconds:0');
+    if (!state.parts.date)      kv.push('date:0');
+    if (!state.parts.dot)       kv.push('dot:0');
+    if (state.parts.h12)        kv.push("format:'12'");
+    if (state.pad !== 1)        kv.push('pad:' + state.pad.toFixed(1));
+    if (state.alpha < 100)      kv.push('alpha:' + (state.alpha / 100).toFixed(2));
+    return 'var DEF = Object.assign({}, window.CLOCK_DEFAULTS || {}, {' + kv.join(', ') + '});';
+  }
+
   function buildQuery(){
     var q = [];
     if (state.font !== 'sans') q.push('font=' + state.font);
@@ -240,23 +267,29 @@
   function render(){
     var url = 'clock.html' + buildQuery();
     $('out').textContent = url;
+    $('defOut').textContent = buildDef();
     $('pv').src = url + '&_=' + Date.now();
   }
 
-  $('copyBtn').addEventListener('click', function(){
-    var txt = $('out').textContent, msg = $('copyMsg');
-    function done(ok){ msg.textContent = ok ? 'คัดลอกแล้ว ✓' : 'คัดลอกไม่ได้ — ลากเลือกเอง'; setTimeout(function(){ msg.textContent=''; }, 2600); }
+  function wireCopy(btnId, srcId, msgId){
+    $(btnId).addEventListener('click', function(){
+      var txt = $(srcId).textContent, msg = $(msgId);
+      var txt = $(srcId).textContent, msg = $(msgId);
+      function done(ok){ msg.textContent = ok ? 'คัดลอกแล้ว ✓' : 'คัดลอกไม่ได้ — ลากเลือกเอง'; setTimeout(function(){ msg.textContent=''; }, 2600); }
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ fallback(); });
     } else { fallback(); }
     function fallback(){
       try{
-        var r = document.createRange(); r.selectNodeContents($('out'));
+        var r = document.createRange(); r.selectNodeContents($(srcId));
         var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
         done(document.execCommand('copy'));
       }catch(e){ done(false); }
     }
-  });
+    });
+  }
+  wireCopy('copyBtn', 'out', 'copyMsg');
+  wireCopy('copyDefBtn', 'defOut', 'defMsg');
 
   (function preset(){
     var f = document.querySelector('#font .chip[data-v="'+state.font+'"]'); if (f) f.classList.add('on');
